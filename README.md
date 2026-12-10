@@ -33,8 +33,8 @@
 
 <table align="center" width="100%">
   <tr>
-    <td align="center"><b>@서민석</b></td>
     <td align="center"><b>@권승현</b></td>
+    <td align="center"><b>@서민석</b></td>
     <td align="center"><b>@문진호</b></td>
     <td align="center"><b>@한세현</b></td>
   </tr>
