@@ -221,5 +221,3 @@ streamlit run app.py
 
 결론 및 회고
 
-
-# 10\. 결론
