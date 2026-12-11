@@ -1434,15 +1434,37 @@ def _recommend_size(
     # 상의는 가슴둘레나 키 근거가 있을 때만, 하의는 허리·엉덩이둘레 근거가 있을 때만 인정합니다.
     top = (result.top or "").strip() if (chest or height) else ""
     bottom = (result.bottom or "").strip() if (waist or hip) else ""
+    basis = _sanitize_size_basis((result.basis or "").strip(), top, bottom)
+    if waist:
+        # IT/EU 라벨을 변환하지 않고 사용자가 입력한 신체 허리둘레를 인치로 표시합니다.
+        bottom = f"약 {int(float(waist) / 2.54 + 0.5)}인치"
+    elif bottom and not re.fullmatch(r"(?:약\s*)?\d+(?:\s*[–~-]\s*\d+)?\s*인치", bottom):
+        bottom = ""
+    if (height or chest) and (waist or hip) and not top:
+        # 하의 치수가 함께 검색되면 상의 표가 밀릴 수 있어 상의만 다시 조회합니다.
+        upper_body = {key: body_info[key] for key in ("height", "weight", "chest") if body_info.get(key)}
+        upper_question = f"{brand or ''} 상의 사이즈 추천 " + " ".join(
+            f"{label} {upper_body[key]}{unit}"
+            for key, label, unit in (("height", "키", "cm"), ("weight", "몸무게", "kg"), ("chest", "가슴둘레", "cm"))
+            if key in upper_body
+        )
+        # 한글 브랜드 별칭을 유지해 동일한 브랜드 필터를 사용합니다.
+        if brand:
+            alias = next(alias for alias, name in BRAND_ALIASES.items() if name == brand)
+            upper_question = f"{alias} {upper_question}"
+        upper = _recommend_size(upper_question, upper_body, vector_db, gender)
+        if upper and upper.get("top"):
+            top = upper["top"]
+            basis = "\n".join(filter(None, (upper.get("basis"), basis)))
     if not top and not bottom:
         return None
 
-    basis = _sanitize_size_basis((result.basis or "").strip(), top, bottom)
     return {
         "recommend": _compose_recommend(top, bottom),
         "top": top,
         "bottom": bottom,
         "basis": basis,
+        "brand": brand,
         "source": docs[0].metadata.get("source", ""),
     }
 
@@ -1459,20 +1481,17 @@ def _format_size_answer(
     if size_info is None or (not size_info.get("top") and not size_info.get("bottom")):
         return "자료에 없습니다. 브랜드 사이즈표를 확인해 주세요."
 
-    lines = ["1. **결론:** 근거가 확인된 부위의 추천 사이즈입니다."]
-    if size_info.get("top"):
-        lines.append(f"   - **상의:** {size_info['top']}")
-    else:
-        lines.append("   - **상의:** 가슴둘레 기준 표 정보가 없어 추천을 보류했어요(가슴둘레를 알려주시면 더 정확히 안내해 드릴 수 있어요).")
-
-    if size_info.get("bottom"):
-        lines.append(f"   - **하의:** {size_info['bottom']}")
-    else:
-        lines.append("   - **하의:** 허리·엉덩이둘레 기준 표 정보가 없어 추천을 보류했어요(허리·엉덩이둘레를 알려주시면 더 정확히 안내해 드릴 수 있어요).")
-
-    if size_info.get("basis"):
-        lines.append(f"\n2. **자세한 안내:**\n   1) {size_info['basis']}")
-    return "\n".join(lines)
+    lines = []
+    for key, label in (("top", "상의"), ("bottom", "하의")):
+        value = size_info.get(key)
+        if not value:
+            continue
+        if key == "bottom" and not size_info.get("brand"):
+            match = re.search(r"남자 허리 사이즈표\s*(\d{2,3})(?!\d)", value)
+            if match:
+                value = match.group(1)
+        lines.append(f"**{label} {value.replace('~', '–')}**를 추천해요.")
+    return "\n\n".join(lines)
 
 
 def _make_generate_node(vector_db: str):

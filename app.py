@@ -640,7 +640,7 @@ def _render_assistant_extra(payload: dict, gender_code: str, gender_label: str, 
     category_list = _category_list(category)
     is_weather_category = "날씨" in category_list
 
-    if _render_size_info is not None:
+    if _render_size_info is not None and ("사이즈가이드" not in category_list or outfit):
         _render_size_info(size)
 
     # size_missing: 1팀이 아직 반환하지 않으면 None/빈 리스트이므로 자동으로 표시되지 않습니다.
