@@ -42,7 +42,7 @@
     <td align="center">데이터 전처리 및 환각 검사</td>
     <td align="center">챗봇 제작</td>
     <td align="center">스트림릿 UI/UX 구성</td>
-    <td align="center">README 제작 및 필수 산출물 작성</td>
+    <td align="center">README 제작 및 필수 산출물 보고서 작성</td>
   </tr>
 </table>
 
