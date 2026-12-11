@@ -308,6 +308,14 @@ https://github.com/user-attachments/assets/fb0663e5-d15d-46fd-b189-dd541eb77f82
 
 ---
 
-# 10. 결론
 
+# 10. 팀원 회고
+
+### 프로젝트 회고
+
+#### 서민석
+
+#### 문진호
+
+#### 한세현 
 
