@@ -1,21 +1,33 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "APP_PY="
-for %%P in ("%~dp0.venv\Scripts\python.exe" "%CONDA_PREFIX%\python.exe" "C:\Anaconda3\envs\agent\python.exe" "%USERPROFILE%\miniconda3\envs\agent\python.exe") do if not defined APP_PY if exist "%%~P" call :check "%%~P"
-for /f "delims=" %%P in ('where python.exe 2^>nul') do if not defined APP_PY call :check "%%P"
-if not defined APP_PY (
- echo Python with Streamlit was not found. Activate the agent environment and try again.
- pause
- exit /b 1
+set "APP_PY=%~dp0.venv\Scripts\python.exe"
+if not exist "%APP_PY%" (
+    if exist "%CONDA_PREFIX%\python.exe" (
+        "%CONDA_PREFIX%\python.exe" -m venv "%~dp0.venv"
+    ) else (
+        where py >nul 2>&1
+        if errorlevel 1 (
+            python -m venv "%~dp0.venv"
+        ) else (
+            py -3 -m venv "%~dp0.venv"
+        )
+    )
+    if errorlevel 1 goto setup_failed
+)
+"%APP_PY%" -c "from importlib.metadata import version; import streamlit, langchain_qdrant, langchain_chroma, langchain_openai, langgraph, dotenv, socksio; assert hasattr(streamlit, 'bottom') and version('qdrant-client') == '1.20.0'" >nul 2>&1
+if errorlevel 1 (
+    echo Installing chatbot dependencies...
+    "%APP_PY%" -m pip install -r requirements.txt
+    if errorlevel 1 goto setup_failed
+    "%APP_PY%" -m pip install --no-deps -r requirements-extra.txt
+    if errorlevel 1 goto setup_failed
 )
 "%APP_PY%" "%~dp0launcher.py" %*
-if errorlevel 1 (
- pause
- exit /b 1
-)
+if errorlevel 1 goto setup_failed
 exit /b 0
-:check
-"%~1" -c "import streamlit" >nul 2>&1
-if not errorlevel 1 set "APP_PY=%~1"
-exit /b 0
+
+:setup_failed
+echo Setup or startup failed. Check the error above and make sure Python 3.11+ is installed.
+if /i not "%~1"=="--check" pause
+exit /b 1
