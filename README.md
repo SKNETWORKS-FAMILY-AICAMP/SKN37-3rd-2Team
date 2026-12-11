@@ -39,10 +39,10 @@
     <td align="center"><b>@한세현</b></td>
   </tr>
   <tr>
-    <td align="center">데이터 수집, 전처리, 챗봇 구현<br>일반 및 환각 검사</td>
-    <td align="center">데이터 수집, 전처리, 챗봇 구현<br>일반 및 환각 검사</td>
-    <td align="center">데이터 수집<br>스트림릿 UI/UX 구성</td>
-    <td align="center">README 제작<br>필수 산출물 보고서 작성, 발표</td>
+    <td align="center">데이터 수집, 전처리<br>챗봇 구현<br>일반 및 환각 검사</td>
+    <td align="center">데이터 수집, 전처리<br>챗봇 구현<br>일반 및 환각 검사</td>
+    <td align="center">데이터 수집<br>스트림릿<br>UI/UX 구성</td>
+    <td align="center">README 제작<br>필수 산출물 보고서 작성<br>발표</td>
   </tr>
 </table>
 
