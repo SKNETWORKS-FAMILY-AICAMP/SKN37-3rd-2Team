@@ -286,7 +286,11 @@ streamlit run app.py
 ### ✅ 시연 화면 및 주요 기능
 <!-- 홈 화면, 선택 창, 생성된 코디 이미지(data/images/generated/)가 포함된 코디 카드, 교환·환불 답변 순으로 캡처 이미지를 추가한다. -->
 
-[![프로그램 시연 동영상](image/image4.png)](image/프로그램동영상.mp4)
+
+
+https://github.com/user-attachments/assets/fb0663e5-d15d-46fd-b189-dd541eb77f82
+
+
 
 <br>
 
